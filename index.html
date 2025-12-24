@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Block Flow - إدارة مصنع البلوك</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- رأس التطبيق -->
+        <header class="app-header">
+            <h1><i class="fas fa-cubes"></i> Block Flow</h1>
+            <div class="date-display">
+                <span id="current-date">--/--/----</span>
+                <span id="current-day">-------</span>
+            </div>
+            <button class="notification-btn" id="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notification-badge">!</span>
+            </button>
+        </header>
+
+        <!-- منطقة المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- لوحة التحكم -->
+            <section id="control-panel" class="page active">
+                <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h2>
+                
+                <div class="materials-grid">
+                    <div class="material-card">
+                        <div class="material-icon cement">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h3>أكياس الاسمنت</h3>
+                        <div class="material-value" id="cement-bags">0</div>
+                        <div class="material-label">المتاحة اليوم</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon quarry">
+                            <i class="fas fa-truck-loading"></i>
+                        </div>
+                        <h3>آخر شراء رمل</h3>
+                        <div class="material-value" id="last-quarry">--/--/----</div>
+                        <div class="material-label">تاريخ آخر شاحنة</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon stone">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <h3>آخر شراء أحجار</h3>
+                        <div class="material-value" id="last-stone">--/--/----</div>
+                        <div class="material-label">تاريخ آخر شاحنة</div>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon genset">
+                            <i class="fas fa-gas-pump"></i>
+                        </div>
+                        <h3>ساعات المولدة</h3>
+                        <div class="hours-container">
+                            <div class="hour-counter">
+                                <span>منذ آخر تعبئة</span>
+                                <div class="hour-value" id="diesel-hours">0</div>
+                            </div>
+                            <div class="hour-counter">
+                                <span>منذ آخر تبديل زيت</span>
+                                <div class="hour-value oil-hours" id="oil-hours">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="production-summary">
+                    <h3><i class="fas fa-chart-bar"></i> ملخص الإنتاج</h3>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">بلوك 4 بوصة:</span>
+                            <span class="summary-value" id="blocks-4in">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">بلوك 6 بوصة:</span>
+                            <span class="summary-value" id="blocks-6in">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">بلوك 8 بوصة:</span>
+                            <span class="summary-value" id="blocks-8in">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- إنهاء اليوم -->
+            <section id="end-day" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-calendar-check"></i> إنهاء اليوم</h2>
+                    <div class="date-selector">
+                        <button id="prev-day-btn"><i class="fas fa-chevron-right"></i></button>
+                        <input type="date" id="day-date" value="">
+                        <button id="next-day-btn"><i class="fas fa-chevron-left"></i></button>
+                        <button id="edit-day-btn" class="edit-btn"><i class="fas fa-edit"></i> تعديل</button>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><i class="fas fa-shopping-cart"></i> المشتريات</h3>
+                    
+                    <div class="input-group">
+                        <label for="quarry-tracks">شاحنات رمل مشتراة اليوم:</label>
+                        <input type="number" id="quarry-tracks" min="0" step="1" placeholder="عدد الشاحنات">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="stone-tracks">شاحنات أحجار مشتراة اليوم:</label>
+                        <input type="number" id="stone-tracks" min="0" step="1" placeholder="عدد الشاحنات">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="cement-used">أكياس إسمنت مستخدمة اليوم:</label>
+                        <input type="number" id="cement-used" min="0" step="1" placeholder="عدد الأكياس">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="buy-cement-check">
+                        <label for="buy-cement-check">شراء أكياس إسمنت جديدة</label>
+                    </div>
+                    
+                    <div class="input-group hidden" id="cement-bought-container">
+                        <label for="cement-bought">عدد الأكياس المشتراة:</label>
+                        <input type="number" id="cement-bought" min="0" step="1" placeholder="عدد الأكياس">
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><i class="fas fa-gas-pump"></i> المولدة</h3>
+                    
+                    <div class="input-group">
+                        <label for="genset-hours">ساعات تشغيل المولدة اليوم:</label>
+                        <input type="number" id="genset-hours" min="0" step="0.5" placeholder="عدد الساعات">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="buy-diesel-check">
+                        <label for="buy-diesel-check">تعبئة مازوت جديد</label>
+                    </div>
+                    
+                    <div class="hidden" id="diesel-container">
+                        <div class="input-group">
+                            <label for="diesel-liters">كمية المازوت (لتر):</label>
+                            <input type="number" id="diesel-liters" min="0" step="1" placeholder="عدد اللترات">
+                        </div>
+                        <div class="input-group">
+                            <label for="new-genset-hours">ساعات التشغيل بعد التعبئة:</label>
+                            <input type="number" id="new-genset-hours" min="0" step="0.5" placeholder="عدد الساعات">
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="new-oil-check">
+                        <label for="new-oil-check">تبديل زيت جديد للمولدة</label>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><i class="fas fa-cubes"></i> إنتاج البلوك</h3>
+                    
+                    <div class="block-size-selector">
+                        <button class="size-btn active" data-size="4in">4 بوصة</button>
+                        <button class="size-btn" data-size="6in">6 بوصة</button>
+                        <button class="size-btn" data-size="8in">8 بوصة</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="pallets-count">عدد الطبلية:</label>
+                        <input type="number" id="pallets-count" min="0" step="1" placeholder="عدد الطبلية">
+                        <div class="pallet-info" id="pallet-size-info">سعة الطبلية: 14 بلوك</div>
+                    </div>
+                    
+                    <div class="block-type-selector">
+                        <label>نوع البلوك:</label>
+                        <div>
+                            <input type="radio" id="good-blocks" name="block-type" value="good" checked>
+                            <label for="good-blocks">جيد</label>
+                            <input type="radio" id="bad-blocks" name="block-type" value="bad">
+                            <label for="bad-blocks">تالف</label>
+                        </div>
+                    </div>
+                    
+                    <div class="sum-tool">
+                        <h4>أدوات الجمع</h4>
+                        <div class="sum-display">
+                            <span>المجموع:</span>
+                            <span id="current-sum">0</span>
+                        </div>
+                        <div class="sum-controls">
+                            <input type="number" id="sum-input" min="0" step="1" placeholder="أدخل العدد">
+                            <button id="add-sum-btn" class="action-btn"><i class="fas fa-plus"></i> إضافة</button>
+                        </div>
+                        <div class="sum-actions">
+                            <button id="end-sum-btn" class="action-btn"><i class="fas fa-check-circle"></i> إنهاء الجمع</button>
+                            <button id="undo-sum-btn" class="action-btn"><i class="fas fa-undo"></i> التراجع</button>
+                            <button id="restart-sum-btn" class="action-btn"><i class="fas fa-redo"></i> إعادة البدء</button>
+                        </div>
+                        <div class="last-sum">آخر مجموع: <span id="last-sum-value">0</span></div>
+                    </div>
+                    
+                    <div class="calculation-result">
+                        <h4>نتيجة الحساب</h4>
+                        <div class="result-item">
+                            <span>البلوك الجيد:</span>
+                            <span id="good-blocks-result">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span>البلوك التالف:</span>
+                            <span id="bad-blocks-result">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span>الإجمالي:</span>
+                            <span id="total-blocks-result">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button id="end-day-btn" class="primary-btn"><i class="fas fa-save"></i> إنهاء اليوم</button>
+                    <button id="save-edit-btn" class="primary-btn hidden"><i class="fas fa-save"></i> حفظ التعديل ليوم <span id="edit-date"></span></button>
+                    <button id="cancel-edit-btn" class="secondary-btn hidden"><i class="fas fa-times"></i> إلغاء التعديل</button>
+                </div>
+            </section>
+
+            <!-- الإعدادات -->
+            <section id="sitting" class="page">
+                <h2><i class="fas fa-cog"></i> الإعدادات</h2>
+                
+                <div class="export-section">
+                    <h3><i class="fas fa-file-export"></i> التصدير</h3>
+                    <div class="export-buttons">
+                        <button class="export-btn" data-type="day"><i class="fas fa-calendar-day"></i> تصدير هذا اليوم</button>
+                        <button class="export-btn" data-type="week"><i class="fas fa-calendar-week"></i> تصدير هذا الأسبوع</button>
+                        <button class="export-btn" data-type="month"><i class="fas fa-calendar-alt"></i> تصدير هذا الشهر</button>
+                        <button class="export-btn" data-type="custom"><i class="fas fa-calendar-range"></i> تصدير مخصص</button>
+                    </div>
+                    
+                    <div class="export-format">
+                        <label>صيغة التصدير:</label>
+                        <div>
+                            <input type="radio" id="format-json" name="export-format" value="json" checked>
+                            <label for="format-json">JSON</label>
+                            <input type="radio" id="format-csv" name="export-format" value="csv">
+                            <label for="format-csv">CSV (Excel)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="import-section">
+                    <h3><i class="fas fa-file-import"></i> الاستيراد</h3>
+                    <div class="import-controls">
+                        <input type="file" id="import-file" accept=".json,.csv" multiple>
+                        <button id="import-btn" class="primary-btn"><i class="fas fa-upload"></i> استيراد البيانات</button>
+                    </div>
+                    <p class="note">يمكنك استيراد ملفات متعددة في نفس الوقت</p>
+                </div>
+                
+                <div class="print-section">
+                    <h3><i class="fas fa-print"></i> الطباعة</h3>
+                    <div class="print-controls">
+                        <select id="print-month">
+                            <option value="current">الشهر الحالي</option>
+                            <option value="previous">الشهر السابق</option>
+                            <option value="custom">شهر مخصص</option>
+                        </select>
+                        <button id="print-btn" class="primary-btn"><i class="fas fa-print"></i> عرض للطباعة</button>
+                    </div>
+                </div>
+                
+                <div class="backup-section">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> النسخ الاحتياطي</h3>
+                    <div class="backup-info">
+                        <p><i class="fas fa-info-circle"></i> يتم الحفظ التلقائي كل ساعة</p>
+                        <p><i class="fas fa-sync"></i> المزامنة يدوية عبر نسخ الملفات</p>
+                        <p><i class="fas fa-mobile-alt"></i> يعمل على ويندوز وأندرويد</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- شريط التبويبات (للأندرويد) -->
+        <nav class="bottom-nav" id="bottom-nav">
+            <button class="nav-btn active" data-page="control-panel">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </button>
+            <button class="nav-btn" data-page="end-day">
+                <i class="fas fa-calendar-check"></i>
+                <span>إنهاء اليوم</span>
+            </button>
+            <button class="nav-btn" data-page="sitting">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </button>
+        </nav>
+
+        <!-- الشريط الجانبي (للويندوز) -->
+        <nav class="side-nav" id="side-nav">
+            <button class="nav-btn active" data-page="control-panel">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </button>
+            <button class="nav-btn" data-page="end-day">
+                <i class="fas fa-calendar-check"></i>
+                <span>إنهاء اليوم</span>
+            </button>
+            <button class="nav-btn" data-page="sitting">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- نافذة الإشعارات -->
+    <div class="modal" id="notification-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> تذكير</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>لم تقم بإنهاء اليوم بعد! يرجى الضغط على زر "إنهاء اليوم" لحفظ بيانات اليوم.</p>
+                <p class="notification-time">تظهر هذه الإشعارات عند الساعة 9:00 مساءً إذا لم يتم إنهاء اليوم.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="goto-end-day">الذهاب إلى إنهاء اليوم</button>
+                <button class="secondary-btn close-modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد إنهاء اليوم -->
+    <div class="modal" id="confirm-end-day-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> تأكيد إنهاء اليوم</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>يرجى مراجعة البيانات قبل الحفظ:</p>
+                <div class="review-data" id="review-data">
+                    <!-- سيتم ملء البيانات هنا -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="confirm-end-day">تأكيد الحفظ</button>
+                <button class="secondary-btn close-modal">مراجعة البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد التراجع أو إعادة البدء -->
+    <div class="modal" id="confirm-sum-action-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الإجراء</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-sum-action-text">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="confirm-sum-action">نعم، متأكد</button>
+                <button class="secondary-btn close-modal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الطباعة -->
+    <div class="modal" id="print-modal">
+        <div class="modal-content print-modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-print"></i> جدول البيانات للطباعة</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="print-table-container">
+                    <table class="print-table" id="print-table">
+                        <!-- سيتم ملء الجدول هنا -->
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="print-now-btn"><i class="fas fa-print"></i> طباعة</button>
+                <button class="secondary-btn" id="export-print-btn"><i class="fas fa-download"></i> حفظ كـ PDF</button>
+                <button class="secondary-btn close-modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التصدير المخصص -->
+    <div class="modal" id="custom-export-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-range"></i> تصدير مخصص</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="export-start-date">تاريخ البداية:</label>
+                    <input type="date" id="export-start-date">
+                </div>
+                <div class="input-group">
+                    <label for="export-end-date">تاريخ النهاية:</label>
+                    <input type="date" id="export-end-date">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="confirm-custom-export">تصدير</button>
+                <button class="secondary-btn close-modal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تأكيد الاستيراد -->
+    <div class="modal" id="import-conflict-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> تضارب في البيانات</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>تم العثور على تضارب في البيانات للتاريخ: <span id="conflict-date"></span></p>
+                <div class="conflict-data">
+                    <div class="conflict-existing">
+                        <h4>البيانات الموجودة:</h4>
+                        <div id="existing-data"></div>
+                    </div>
+                    <div class="conflict-new">
+                        <h4>البيانات الجديدة:</h4>
+                        <div id="new-data"></div>
+                    </div>
+                </div>
+                <p>أي البيانات تريد الاحتفاظ بها؟</p>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn" id="keep-existing">الاحتفاظ بالبيانات الموجودة</button>
+                <button class="primary-btn" id="keep-new">الاحتفاظ بالبيانات الجديدة</button>
+                <button class="secondary-btn" id="skip-conflict">تخطي هذا اليوم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الرسائل -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <span id="toast-message">رسالة</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
